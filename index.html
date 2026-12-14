@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speaker Gol Stadio - Torneo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      border: 1px solid #334155;
+    }
+    h1, h2 {
+      margin: 0 0 12px 0;
+    }
+    h1 { font-size: 1.4rem; }
+    h2 { font-size: 1.1rem; color: #93c5fd; }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    input, select, button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+    }
+    input, select {
+      background: #334155;
+      color: #fff;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .row { grid-template-columns: 1fr; }
+    }
+    .btn-gol {
+      margin-top: 16px;
+      background: #16a34a;
+      color: white;
+      font-weight: bold;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+    .btn-gol:hover { background: #15803d; }
+    .btn-secondary {
+      background: #2563eb;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-secondary:hover { background: #1d4ed8; }
+    .btn-add {
+      background: #f59e0b;
+      color: #111827;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn-add:hover { background: #d97706; }
+    .btn-clear {
+      background: #475569;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      padding: 8px;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+    .preview {
+      margin-top: 14px;
+      padding: 12px;
+      background: #0f172a;
+      border-left: 4px solid #22c55e;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #86efac;
+    }
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .player-chip {
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .player-info strong {
+      display: block;
+      font-size: 1rem;
+      color: #f8fafc;
+    }
+    .player-info span {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+    .chip-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .chip-actions button {
+      margin-top: 0;
+      padding: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-play-chip {
+      background: #16a34a;
+      color: #fff;
+      font-weight: bold;
+      flex: 1;
+    }
+    .btn-del-chip {
+      background: #dc2626;
+      color: #fff;
+      width: 34px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- PANNELLO PRINCIPALE ANNUNCIO -->
+    <div class="card">
+      <h1>⚽ Speaker Stadio — Annuncio Gol</h1>
+
+      <div class="row">
+        <div>
+          <label for="effetto">Effetto sonoro pre-annuncio</label>
+          <select id="effetto">
+            <option value="stadio">🎺 Tromba da stadio + Esultanza</option>
+            <option value="fischio">📯 Fischio arbitro</option>
+            <option value="nessuno">🔇 Nessun effetto (solo voce)</option>
+          </select>
+        </div>
+        <div>
+          <label for="voce">Voce italiana</label>
+          <select id="voce"></select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="squadra">Squadra (opzionale)</label>
+          <input id="squadra" type="text" placeholder="Es. Squadra A" />
+        </div>
+        <div>
+          <label for="giocatore">Nome e cognome marcatore</label>
+          <input id="giocatore" type="text" placeholder="Es. Marco Rossi" />
+        </div>
+      </div>
+
+      <button class="btn-gol" onclick="annunciaManuale()">🔊 EFFETTO + ANNUNCIA GOL</button>
+      <button class="btn-secondary" onclick="ripetiUltimo()">🔁 Ripeti ultimo annuncio</button>
+
+      <div class="preview" id="anteprima">Pronto per il calcio d'inizio...</div>
+    </div>
+
+    <!-- PULSANTI RAPIDI GIOCATORI -->
+    <div class="card">
+      <h2>⚡ Pulsanti Rapidi Giocatori (1 Tap = Gol)</h2>
+      <div class="row">
+        <div>
+          <label for="nuovoNome">Nome e cognome giocatore</label>
+          <input id="nuovoNome" type="text" placeholder="Es. Luca Bianchi" />
+        </div>
+        <div>
+          <label for="nuovaSquadra">Squadra</label>
+          <input id="nuovaSquadra" type="text" placeholder="Es. Squadra Rossa" />
+        </div>
+      </div>
+      <button class="btn-add" onclick="aggiungiGiocatore()">➕ Aggiungi pulsante giocatore</button>
+
+      <div class="players-grid" id="listaGiocatori"></div>
+      <button class="btn-clear" onclick="svuotaLista()">🗑️ Svuota tutti i pulsanti rapidi</button>
+    </div>
+  </div>
+
+  <script>
+    let ultimoTesto = "";
+    let audioCtx = null;
+    const selectVoce = document.getElementById("voce");
+
+    // Inizializza AudioContext al primo click (richiesto dai browser)
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Carica voci italiane del sistema
+    function caricaVoci() {
+      const voci = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("it"));
+      selectVoce.innerHTML = "";
+      voci.forEach((v, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${v.name}`;
+        selectVoce.appendChild(opt);
+      });
+      window._vociIT = voci;
+    }
+    speechSynthesis.onvoiceschanged = caricaVoci;
+    caricaVoci();
+
+    // Effetto 1: Fischio dell'arbitro sintetizzato
+    function suonaFischio() {
+      return new Promise(resolve => {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const mainGain = ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(2850, now);
+        osc.frequency.exponentialRampToValueAtTime(3100, now + 0.15);
+
+        // Modulazione trillante tipica del fischietto con pallina
+        lfo.type = "sine";
+        lfo.frequency.setValueAtTime(38, now);
+        lfoGain.gain.setValueAtTime(110, now);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        mainGain.gain.setValueAtTime(0.001, now);
+        mainGain.gain.linearRampToValueAtTime(0.35, now + 0.04);
+        mainGain.gain.setValueAtTime(0.35, now + 0.65);
+        mainGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+        osc.connect(mainGain);
+        mainGain.connect(ctx.destination);
+
+        osc.start(now);
+        lfo.start(now);
+        osc.stop(now + 0.82);
+        lfo.stop(now + 0.82);
+
+        setTimeout(resolve, 850);
+      });
+    }
+
+    // Effetto 2: Tromba da stadio + rumore di folla/esultanza
+    function suonaStadio() {
+      return new Promise(resolve => {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+
+        // 1. Rumore bianco filtrato per simulare il boato del pubblico
+        const bufferSize = ctx.sampleRate * 1.6;
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+        const whiteNoise = ctx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(750, now);
+        filter.Q.setValueAtTime(0.8, now);
+
+        const crowdGain = ctx.createGain();
+        crowdGain.gain.setValueAtTime(0.01, now);
+        crowdGain.gain.linearRampToValueAtTime(0.32, now + 0.35);
+        crowdGain.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
+
+        whiteNoise.connect(filter);
+        filter.connect(crowdGain);
+        crowdGain.connect(ctx.destination);
+        whiteNoise.start(now);
+
+        // 2. Tromba da stadio (accordo potente a dente di sega)
+        const freqs = [261.63, 329.63, 392.00]; // Do - Mi - Sol
+        freqs.forEach(f => {
+          const osc = ctx.createOscillator();
+          const hornGain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(f, now);
+
+          hornGain.gain.setValueAtTime(0.001, now);
+          hornGain.gain.linearRampToValueAtTime(0.11, now + 0.08);
+          hornGain.gain.setValueAtTime(0.11, now + 0.85);
+          hornGain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+
+          osc.connect(hornGain);
+          hornGain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 1.3);
+        });
+
+        setTimeout(resolve, 1300);
+      });
+    }
+
+    function parla(testo) {
+      speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(testo);
+      msg.lang = "it-IT";
+      msg.rate = 1.05;
+      msg.pitch = 1.1;
+      const voci = window._vociIT || [];
+      if (voci[selectVoce.value]) {
+        msg.voice = voci[selectVoce.value];
+      }
+      speechSynthesis.speak(msg);
+      document.getElementById("anteprima").textContent = "🔊 " + testo;
+    }
+
+    async function eseguiAnnuncio(nome, squadra) {
+      const giocatore = (nome || "").trim();
+      const team = (squadra || "").trim();
+
+      let frase = "";
+      if (!giocatore) {
+        frase = "Attenzione! Gol! Inserisci il nome del marcatore.";
+      } else if (team) {
+        frase = `Gooool! Gol per ${team}! Ha segnato ${giocatore}!`;
+      } else {
+        frase = `Gooool! Partita di calcio, ha segnato ${giocatore}!`;
+      }
+
+      ultimoTesto = frase;
+      document.getElementById("anteprima").textContent = "🎶 Effetto sonoro in corso...";
+
+      const effetto = document.getElementById("effetto").value;
+      if (effetto === "stadio") {
+        await suonaStadio();
+      } else if (effetto === "fischio") {
+        await suonaFischio();
+      }
+
+      parla(frase);
+    }
+
+    function annunciaManuale() {
+      const nome = document.getElementById("giocatore").value;
+      const squadra = document.getElementById("squadra").value;
+      eseguiAnnuncio(nome, squadra);
+    }
+
+    function ripetiUltimo() {
+      if (ultimoTesto) parla(ultimoTesto);
+    }
+
+    // --- GESTIONE PULSANTI RAPIDI GIOCATORI ---
+    const STORAGE_KEY = "torneo_giocatori_rapidi_v1";
+
+    function getGiocatori() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
+          { nome: "Marco Rossi", squadra: "Squadra A" },
+          { nome: "Luca Bianchi", squadra: "Squadra B" }
+        ];
+      } catch {
+        return [];
+      }
+    }
+
+    function salvaGiocatori(lista) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+    }
+
+    function renderGiocatori() {
+      const container = document.getElementById("listaGiocatori");
+      const lista = getGiocatori();
+      container.innerHTML = "";
+
+      lista.forEach((g, index) => {
+        const card = document.createElement("div");
+        card.className = "player-chip";
+        card.innerHTML = `
+          <div class="player-info">
+            <strong>${escapeHtml(g.nome)}</strong>
+            <span>${escapeHtml(g.squadra || "Nessuna squadra")}</span>
+          </div>
+          <div class="chip-actions">
+            <button class="btn-play-chip" onclick="golRapido(${index})">⚽ GOL</button>
+            <button class="btn-del-chip" title="Elimina" onclick="rimuoviGiocatore(${index})">✕</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function aggiungiGiocatore() {
+      const nomeInput = document.getElementById("nuovoNome");
+      const squadraInput = document.getElementById("nuovaSquadra");
+      const nome = nomeInput.value.trim();
+      const squadra = squadraInput.value.trim();
+
+      if (!nome) return;
+
+      const lista = getGiocatori();
+      lista.push({ nome, squadra });
+      salvaGiocatori(lista);
+      renderGiocatori();
+
+      nomeInput.value = "";
+      nomeInput.focus();
+    }
+
+    function rimuoviGiocatore(index) {
+      const lista = getGiocatori();
+      lista.splice(index, 1);
+      salvaGiocatori(lista);
+      renderGiocatori();
+    }
+
+    function svuotaLista() {
+      salvaGiocatori([]);
+      renderGiocatori();
+    }
+
+    function golRapido(index) {
+      const lista = getGiocatori();
+      const g = lista[index];
+      if (!g) return;
+      document.getElementById("giocatore").value = g.nome;
+      document.getElementById("squadra").value = g.squadra || "";
+      eseguiAnnuncio(g.nome, g.squadra);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    renderGiocatori();
+  </script>
+</body>
+</html>
